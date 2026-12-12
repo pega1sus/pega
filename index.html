@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEGA // SCP:SL</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: #0d0d0d;
+    color: #f0f0f0;
+    font-family: 'Consolas', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    perspective: 1000px;
+  }
+
+  /* Бегущий текст на фоне */
+  .bg-wall {
+    position: fixed;
+    inset: -50%;
+    transform: rotate(-16deg);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.04;
+    user-select: none;
+  }
+  .bg-row {
+    white-space: nowrap;
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    animation: marquee 30s linear infinite;
+  }
+  .bg-row:nth-child(even) {
+    animation-direction: reverse;
+    animation-duration: 38s;
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Основная карточка */
+  .container {
+    position: relative;
+    z-index: 2;
+    width: 92%;
+    max-width: 680px;
+    background: #141414;
+    border: 1px solid #2b2b2b;
+    border-left: 4px solid #ff5500;
+    padding: 36px 40px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+    animation: bootUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes bootUp {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #ffffff;
+    cursor: default;
+  }
+  h1:hover {
+    animation: glitch 0.3s infinite;
+    text-shadow: 2px 0 #ff5500, -2px 0 #00e5ff;
+  }
+  @keyframes glitch {
+    0% { transform: translate(0); }
+    25% { transform: translate(-2px, 1px); }
+    50% { transform: translate(2px, -1px); }
+    75% { transform: translate(-1px, -1px); }
+    100% { transform: translate(0); }
+  }
+
+  .badge {
+    border: 1px solid #ff5500;
+    color: #ff5500;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    background: #ff5500;
+    display: inline-block;
+    animation: blink 1.2s infinite alternate;
+  }
+  @keyframes blink {
+    from { opacity: 0.2; }
+    to { opacity: 1; box-shadow: 0 0 8px #ff5500; }
+  }
+
+  .btn-toggle {
+    width: 100%;
+    background: #1a1a1a;
+    color: #f0f0f0;
+    border: 1px solid #333;
+    padding: 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .btn-toggle:hover {
+    border-color: #ff5500;
+    color: #ff5500;
+    background: #1f1916;
+  }
+  .btn-toggle::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -100%;
+    width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 85, 0, 0.15), transparent);
+    transition: left 0.5s ease;
+  }
+  .btn-toggle:hover::after {
+    left: 150%;
+  }
+
+  .dossier-content {
+    display: none;
+    margin-top: 24px;
+  }
+  .dossier-content.open {
+    display: block;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .stat-box {
+    background: #111111;
+    border: 1px solid #262626;
+    padding: 16px 18px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+  }
+  .stat-box.full-width {
+    grid-column: 1 / -1;
+  }
+  .dossier-content.open .stat-box {
+    animation: slideItem 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .dossier-content.open .stat-box:nth-child(1) { animation-delay: 0.05s; }
+  .dossier-content.open .stat-box:nth-child(2) { animation-delay: 0.12s; }
+  .dossier-content.open .stat-box:nth-child(3) { animation-delay: 0.19s; }
+
+  @keyframes slideItem {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stat-box:hover {
+    border-color: #ff5500;
+    background: #171412;
+    transform: translateX(3px);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: #6e6e6e;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .stat-val {
+    font-size: 15px;
+    font-weight: bold;
+    color: #ffffff;
+  }
+
+  .steam-link {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: #1a1a1a;
+    color: #ff5500;
+    text-decoration: none;
+    border: 1px solid #333;
+    padding: 14px;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    opacity: 0;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .dossier-content.open .steam-link {
+    animation: slideItem 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.26s forwards;
+  }
+  .steam-link:hover {
+    background: #ff5500;
+    color: #0d0d0d;
+    border-color: #ff5500;
+  }
+
+  /* Нижний правый угол: единый стиль иконок */
+  .corner-dock {
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+    animation: dockSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s backwards;
+  }
+  @keyframes dockSlide {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dock-item {
+    width: 38px;
+    height: 38px;
+    background: #141414;
+    border: 1px solid #2b2b2b;
+    color: #a0a0a0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .dock-item:hover {
+    transform: translateY(-3px);
+    border-color: #ff5500;
+    color: #ff5500;
+    background: #1a1512;
+    box-shadow: 0 5px 15px rgba(255, 85, 0, 0.2);
+  }
+  .dock-item:active {
+    transform: translateY(0) scale(0.92);
+  }
+  .dock-item svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+  /* Строгое плавное появление в стиле остальных плашек */
+  .prank-toast {
+    position: fixed;
+    right: 10px;
+    bottom: 58px;
+    z-index: 35;
+    background: #141414;
+    border: 1px solid #2b2b2b;
+    border-left: 3px solid #ff5500;
+    padding: 13px 18px;
+    min-width: 230px;
+    max-width: 330px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .prank-toast.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .prank-tag {
+    font-size: 10px;
+    color: #ff5500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .prank-text {
+    font-size: 15px;
+    font-weight: bold;
+    color: #ffffff;
+  }
+  .prank-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    background: #ff5500;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .prank-toast.active .prank-progress {
+    animation: timerBar 2.8s linear forwards;
+  }
+  @keyframes timerBar {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+
+  @keyframes toastPop {
+    0% { opacity: 0; transform: translateY(22px) scale(0.82) rotate(1.5deg); }
+    55% { opacity: 1; transform: translateY(-4px) scale(1.03) rotate(-0.8deg); }
+    78% { transform: translateY(1px) scale(0.99) rotate(0.3deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  }
+  @keyframes flashBorder {
+    0% { border-color: #ff5500; box-shadow: 0 0 25px rgba(255, 85, 0, 0.55); background: #221610; }
+    100% { border-color: #383838; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.95); background: #141414; }
+  }
+
+  .prank-tag {
+    font-size: 10px;
+    color: #ff5500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .prank-tag::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #ff5500;
+    display: inline-block;
+    animation: blink 0.4s infinite alternate;
+  }
+  .prank-text {
+    font-size: 15px;
+    font-weight: bold;
+    color: #ffffff;
+  }
+  .prank-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    background: #ff5500;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .prank-toast.active .prank-progress {
+    animation: timerBar 2.8s linear forwards;
+  }
+  @keyframes timerBar {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+  /* Адаптив под мобильные экраны */
+  @media (max-width: 600px) {
+    body {
+      align-items: flex-start;
+      padding: 24px 0 85px;
+      overflow-y: auto;
+    }
+    .container {
+      width: 94%;
+      padding: 22px 18px;
+      transform: none !important;
+    }
+    h1 {
+      font-size: 32px;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 4px 8px;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .corner-dock {
+      right: 12px;
+      bottom: 12px;
+    }
+    .prank-toast {
+      right: 12px;
+      left: 12px;
+      bottom: 60px;
+      max-width: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg-wall" id="bgWall"></div>
+
+  <main class="container" id="card">
+    <div class="header">
+      <h1>PEGA</h1>
+      <div class="badge"><span class="dot"></span>SCP:SL // TRYHARDER</div>
+    </div>
+
+    <button class="btn-toggle" id="toggleBtn" onclick="toggleInfo()">[ ОТКРЫТЬ ИНФОРМАЦИЮ ]</button>
+
+    <div class="dossier-content" id="dossier">
+      <div class="grid">
+        <div class="stat-box">
+          <div class="stat-label">Часов в SCP:SL</div>
+          <div class="stat-val" id="steamHours">0 ч.</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Стиль игры</div>
+          <div class="stat-val">ебланить)</div>
+        </div>
+        <div class="stat-box full-width">
+          <div class="stat-label">Мышка</div>
+          <div class="stat-val">VXE R1 SE Pro (с 31.12)</div>
+        </div>
+      </div>
+
+           <a class="steam-link" href="https://steamcommunity.com" target="_blank" rel="noopener noreferrer">
+        ПРОФИЛЬ STEAM ↗
+      </a>
+    </div>
+  </main>
+
+  <!-- Всплывающая плашка -->
+  <div class="prank-toast" id="prankToast">
+    <div class="prank-tag" id="prankTag">SYS // ERROR</div>
+    <div class="prank-text" id="prankText"></div>
+    <div class="prank-progress"></div>
+  </div>
+
+  <!-- Иконки в самом нижнем правом углу -->
+  <div class="corner-dock">
+    <a class="dock-item" href="https://discord.com/users/1050324054587998229" target="_blank" rel="noopener noreferrer" title="Discord">
+      <svg viewBox="0 0 24 24"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13c.13-.1.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.06 0a.07.07 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.88.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.23 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.98 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+    </a>
+    <button class="dock-item" type="button" onclick="showPrank('TELEGRAM // 404', 'хаха, наебал')" title="Telegram">
+      <svg viewBox="0 0 24 24"><path d="M11.94 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0h-.06zm4.96 7.22c.1 0 .32.02.47.14a.5.5 0 0 1 .17.33c.02.09.04.3.02.47-.18 1.9-.96 6.5-1.36 8.63-.17.9-.5 1.2-.82 1.23-.7.06-1.23-.46-1.9-.9-1.06-.7-1.65-1.13-2.68-1.8-1.18-.78-.42-1.21.26-1.91.18-.19 3.25-2.98 3.3-3.23.01-.03.02-.15-.05-.21s-.17-.04-.25-.03c-.1.03-1.79 1.14-5.06 3.35-.48.33-.91.49-1.3.48-.43-.01-1.25-.24-1.87-.44-.75-.25-1.35-.38-1.3-.79.03-.22.33-.44.9-.66 3.5-1.53 5.83-2.53 7-3.02 3.33-1.38 4.02-1.63 4.47-1.64z"/></svg>
+    </button>
+    <button class="dock-item" type="button" onclick="showPrank('DONATIONALERTS // 404', 'хахаха, я пошутииииииииииил')" title="DonationAlerts">
+      <svg viewBox="0 0 24 24"><path d="M4 3h10.5L20 8.5v7L14.5 21H9v3l-4.5-3H4V3zm3.5 3.5v11h5.8l3.2-3.2V9.7l-3.2-3.2H7.5zm3.2 2h2.6v5.2h-2.6V8.5zm0 6.3h2.6v2.2h-2.6v-2.2z"/></svg>
+    </button>
+  </div>
+
+<script>
+  const TARGET_HOURS = 830;
+
+  const bgWall = document.getElementById("bgWall");
+  const phrase = "PEGA // TRYHARDER // ";
+  for (let i = 0; i < 18; i++) {
+    const row = document.createElement("div");
+    row.className = "bg-row";
+    row.textContent = phrase.repeat(18);
+    bgWall.appendChild(row);
+  }
+
+  let hoursAnimId = null;
+  function animateHours() {
+    const el = document.getElementById("steamHours");
+    const duration = 750;
+    const startTime = performance.now();
+
+    if (hoursAnimId) cancelAnimationFrame(hoursAnimId);
+
+    function step(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const easeOut = 1 - Math.pow(1 - progress, 3);
+      const current = Math.floor(easeOut * TARGET_HOURS);
+      el.textContent = current + " ч.";
+      if (progress < 1) {
+        hoursAnimId = requestAnimationFrame(step);
+      } else {
+        el.textContent = TARGET_HOURS + " ч.";
+      }
+    }
+    hoursAnimId = requestAnimationFrame(step);
+  }
+
+  function toggleInfo() {
+    const box = document.getElementById("dossier");
+    const btn = document.getElementById("toggleBtn");
+    const isOpen = box.classList.toggle("open");
+    btn.textContent = isOpen ? "[ СКРЫТЬ ИНФОРМАЦИЮ ]" : "[ ОТКРЫТЬ ИНФОРМАЦИЮ ]";
+
+    if (isOpen) {
+      animateHours();
+    } else {
+      document.getElementById("steamHours").textContent = "0 ч.";
+    }
+  }
+
+  let toastTimer = null;
+  function showPrank(tag, text) {
+    const toast = document.getElementById("prankToast");
+    document.getElementById("prankTag").textContent = tag;
+    document.getElementById("prankText").textContent = text;
+
+    toast.classList.remove("active");
+    void toast.offsetWidth;
+    toast.classList.add("active");
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("active");
+    }, 2800);
+  }
+
+  const card = document.getElementById("card");
+  document.addEventListener("mousemove", (e) => {
+    const x = (window.innerWidth / 2 - e.pageX) / 45;
+    const y = (window.innerHeight / 2 - e.pageY) / 45;
+    card.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
+  });
+
+  document.addEventListener("mouseleave", () => {
+    card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+  });
+</script>
+</body>
+</html>
