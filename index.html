@@ -291,6 +291,58 @@
     .info-row { flex-direction: column; align-items: flex-start; gap: 4px; }
     .prank-toast { right: 14px; left: 14px; max-width: none; }
   }
+   .dc-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-decoration: none;
+    text-align: left;
+    position: relative;
+    transition: 0.2s;
+  }
+  .dc-card:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.35);
+    transform: translateY(-1px);
+  }
+  .dc-card::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 28%;
+    bottom: 28%;
+    width: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .dc-ava-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
+  .dc-ava {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .dc-status {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #666666;
+    border: 2.5px solid #080808;
+  }
+  .dc-status.online { background: #ffffff; box-shadow: 0 0 8px #ffffff; }
+  .dc-status.dnd { background: #a3a3a3; }
+  .dc-name { font-size: 14px; font-weight: 700; color: #ffffff; line-height: 1.2; }
+  .dc-sub { font-size: 11px; font-style: italic; color: #8c8c8c; margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -311,7 +363,16 @@
     <main class="container" id="card">
       <h1>PEGA</h1>
       <div class="status-line"><span class="dot"></span>SCP:SL • 2020 — 2026</div>
-
+      <a class="dc-card" id="dcProfileCard" href="#" title="Открыть профиль Discord">
+        <div class="dc-ava-wrap">
+          <img class="dc-ava" id="dcAva" src="https://discordapp.com" alt="avatar">
+          <span class="dc-status" id="dcStatus"></span>
+        </div>
+        <div>
+          <div class="dc-name" id="dcName">pega</div>
+          <div class="dc-sub" id="dcSub">discord profile ↗</div>
+        </div>
+      </a>
       <button class="btn-toggle" id="toggleBtn" onclick="toggleInfo()">ОТКРЫТЬ ИНФОРМАЦИЮ</button>
 
       <div class="dossier-content" id="dossier">
@@ -356,6 +417,26 @@
   </div>
 
 <script>
+   const DISCORD_ID = "1050324054587998229";
+  const dcCard = document.getElementById("dcProfileCard");
+  if (dcCard) dcCard.href = "discord://" + "-/users/" + DISCORD_ID;
+
+  fetch("https://lanyard.rest" + DISCORD_ID)
+    .then(r => r.json())
+    .then(res => {
+      if (!res.success) return;
+      const d = res.data;
+      document.getElementById("dcName").textContent = d.discord_user.display_name || d.discord_user.username;
+      if (d.discord_user.avatar) {
+        document.getElementById("dcAva").src = `https://discordapp.com{DISCORD_ID}/${d.discord_user.avatar}.png?size=128`;
+      }
+      const st = document.getElementById("dcStatus");
+      const sub = document.getElementById("dcSub");
+      st.className = "dc-status " + d.discord_status;
+      const map = { online: "в сети", idle: "не активен", dnd: "не беспокоить", offline: "не в сети" };
+      sub.textContent = map[d.discord_status] || "discord profile ↗";
+    })
+    .catch(() => {});
   document.getElementById("steamBtn").href = "https://steamcommunity.com" + "/id/fuckipega/";
   document.getElementById("discordBtn").href = "discord://" + "-/users/1050324054587998229";
 
