@@ -7,7 +7,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #000;
+    background: #000000;
     color: #f5f5f7;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
@@ -27,7 +27,7 @@
     object-fit: cover;
     z-index: 0;
     opacity: 0;
-    filter: brightness(0.45) contrast(1.06);
+    filter: brightness(0.4) contrast(1.1);
     pointer-events: none;
     transition: opacity 1.1s ease-in-out;
   }
@@ -43,7 +43,7 @@
     gap: 24px;
     pointer-events: none;
     z-index: 1;
-    opacity: 0.03;
+    opacity: 0.035;
     user-select: none;
   }
   .bg-row {
@@ -51,6 +51,7 @@
     white-space: nowrap;
     font-size: 46px;
     letter-spacing: 4px;
+    color: #ff1e2d;
     animation: marquee 32s linear infinite;
   }
   .bg-row:nth-child(even) { animation-direction: reverse; animation-duration: 40s; }
@@ -65,39 +66,50 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: rgba(15, 15, 18, 0.72);
+    background: rgba(5, 5, 7, 0.85);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 85, 0, 0.35);
-    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 30, 45, 0.4);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: 0.2s;
   }
-  .sound-btn:hover { border-color: #ff5500; color: #ff5500; transform: scale(1.06); }
+  .sound-btn:hover { border-color: #ff1e2d; color: #ff1e2d; transform: scale(1.06); box-shadow: 0 0 18px rgba(255, 30, 45, 0.35); }
   .sound-btn svg { width: 17px; height: 17px; fill: currentColor; }
 
-  /* Главная карточка (усиленная видимость) */
+  /* Главная карточка + эквалайзер вокруг неё */
   .container {
+    --beat: 0;
     position: relative;
     z-index: 10;
     width: 92%;
     max-width: 460px;
     border-radius: 22px;
-    background: rgba(12, 12, 16, 0.78);
+    background: rgba(6, 6, 8, 0.84);
     backdrop-filter: blur(26px);
     -webkit-backdrop-filter: blur(26px);
-    border: 1px solid rgba(255, 85, 0, 0.28);
+    border: 1px solid rgba(255, 30, 45, calc(0.32 + var(--beat) * 0.65));
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 28px 70px rgba(0, 0, 0, 0.92),
-      0 0 40px rgba(255, 85, 0, 0.08);
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 28px 70px rgba(0, 0, 0, 0.96),
+      0 0 calc(20px + var(--beat) * 48px) rgba(255, 30, 45, calc(0.14 + var(--beat) * 0.48));
     padding: 34px 30px;
     text-align: center;
-    will-change: transform;
+    will-change: transform, box-shadow;
     animation: cardEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* Внешняя волна эквалайзера вокруг плашки */
+  .container::before {
+    content: "";
+    position: absolute;
+    inset: calc(-4px - var(--beat) * 10px);
+    border-radius: calc(25px + var(--beat) * 8px);
+    border: 1.5px solid rgba(255, 30, 45, calc(var(--beat) * 0.65));
+    pointer-events: none;
+    transition: inset 0.05s linear, border-color 0.05s linear;
   }
   @keyframes cardEnter {
     from { opacity: 0; transform: translateY(18px) scale(0.97); }
@@ -108,13 +120,13 @@
     font-family: 'Arial Black', Impact, sans-serif;
     font-size: 46px;
     letter-spacing: 3px;
-    color: #fff;
+    color: #ffffff;
     line-height: 1;
-    text-shadow: 0 0 28px rgba(255, 255, 255, 0.2);
+    text-shadow: 0 0 28px rgba(255, 30, 45, 0.25);
     margin-bottom: 10px;
     cursor: default;
   }
-  h1:hover { animation: glitch 0.3s infinite; text-shadow: 2px 0 #ff5500, -2px 0 #00e5ff; }
+  h1:hover { animation: glitch 0.3s infinite; text-shadow: 2px 0 #ff1e2d, -2px 0 #00e5ff; }
   @keyframes glitch {
     0%, 100% { transform: translate(0); }
     25% { transform: translate(-2px, 1px); }
@@ -127,17 +139,17 @@
     align-items: center;
     gap: 8px;
     font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 1.5px;
-    color: rgba(255, 255, 255, 0.72);
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: rgba(255, 255, 255, 0.78);
     margin-bottom: 24px;
   }
   .dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #ff5500;
-    box-shadow: 0 0 10px #ff5500;
+    background: #ff1e2d;
+    box-shadow: 0 0 10px #ff1e2d;
     animation: blink 1.4s infinite alternate;
   }
   @keyframes blink { from { opacity: 0.3; } to { opacity: 1; } }
@@ -145,9 +157,9 @@
   .btn-toggle {
     width: 100%;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.07);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     padding: 13px;
     font-size: 12px;
     font-weight: 700;
@@ -155,7 +167,7 @@
     cursor: pointer;
     transition: 0.2s;
   }
-  .btn-toggle:hover { background: rgba(255, 85, 0, 0.18); border-color: rgba(255, 85, 0, 0.6); color: #ff7733; }
+  .btn-toggle:hover { background: rgba(255, 30, 45, 0.16); border-color: #ff1e2d; color: #ff4754; }
 
   .dossier-content { display: none; margin-top: 18px; text-align: left; }
   .dossier-content.open { display: block; }
@@ -167,8 +179,8 @@
     align-items: center;
     padding: 13px 16px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
     opacity: 0;
     transform: translateY(8px);
     transition: 0.2s;
@@ -179,17 +191,18 @@
   .dossier-content.open .info-row:nth-child(3) { animation-delay: 0.16s; }
   @keyframes slideItem { to { opacity: 1; transform: translateY(0); } }
 
-  .info-row:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 85, 0, 0.45); }
-  .info-label { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
-  .info-val { font-size: 13px; font-weight: 700; color: #fff; }
+  .info-row:hover { background: rgba(255, 30, 45, 0.08); border-color: rgba(255, 30, 45, 0.45); }
+  .info-label { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+  .info-val { font-size: 13px; font-weight: 700; color: #ffffff; }
+  .mouse-timer { color: #ff2e3b; font-weight: 800; }
 
   .steam-link {
     display: block;
     width: 100%;
     text-align: center;
     border-radius: 12px;
-    background: #ff5500;
-    color: #000;
+    background: #ff1e2d;
+    color: #000000;
     text-decoration: none;
     padding: 13px;
     font-size: 12px;
@@ -199,7 +212,7 @@
     transition: 0.2s;
   }
   .dossier-content.open .steam-link { animation: slideItem 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards; }
-  .steam-link:hover { background: #ff6e26; box-shadow: 0 8px 25px rgba(255, 85, 0, 0.4); transform: translateY(-1px); }
+  .steam-link:hover { background: #ff3b48; box-shadow: 0 8px 25px rgba(255, 30, 45, 0.45); transform: translateY(-1px); }
 
   /* Угловой док */
   .corner-dock { position: fixed; right: 14px; bottom: 14px; z-index: 30; display: flex; gap: 8px; }
@@ -207,7 +220,7 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: rgba(15, 15, 18, 0.72);
+    background: rgba(5, 5, 7, 0.85);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -219,7 +232,7 @@
     text-decoration: none;
     transition: 0.2s;
   }
-  .dock-item:hover { transform: translateY(-3px); border-color: rgba(255, 85, 0, 0.7); color: #ff5500; background: rgba(255, 85, 0, 0.15); }
+  .dock-item:hover { transform: translateY(-3px); border-color: #ff1e2d; color: #ff1e2d; background: rgba(255, 30, 45, 0.14); }
   .dock-item svg { width: 18px; height: 18px; fill: currentColor; }
 
   /* Пранк-плашка */
@@ -229,15 +242,15 @@
     bottom: 64px;
     z-index: 35;
     border-radius: 12px;
-    background: rgba(15, 15, 18, 0.92);
+    background: rgba(8, 8, 10, 0.94);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-left: 3px solid #ff5500;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 3px solid #ff1e2d;
     padding: 12px 16px;
     min-width: 220px;
     max-width: 320px;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.95);
     opacity: 0;
     transform: translateY(10px);
     pointer-events: none;
@@ -245,15 +258,15 @@
     transition: opacity 0.3s ease, transform 0.3s ease;
   }
   .prank-toast.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
-  .prank-tag { font-size: 10px; font-weight: 700; color: #ff6a1f; letter-spacing: 1.2px; margin-bottom: 3px; }
-  .prank-text { font-size: 14px; font-weight: 600; color: #fff; }
+  .prank-tag { font-size: 10px; font-weight: 700; color: #ff2e3b; letter-spacing: 1.2px; margin-bottom: 3px; }
+  .prank-text { font-size: 14px; font-weight: 600; color: #ffffff; }
   .prank-progress {
     position: absolute;
     bottom: 0;
     left: 0;
     height: 2px;
     width: 100%;
-    background: #ff5500;
+    background: #ff1e2d;
     transform-origin: left;
     transform: scaleX(0);
   }
@@ -283,7 +296,7 @@
 
   <main class="container" id="card">
     <h1>PEGA</h1>
-       <div class="status-line"><span class="dot"></span>SCP:SL • 2020 — 2026</div>
+    <div class="status-line"><span class="dot"></span>SCP:SL • 2020 — 2026</div>
 
     <button class="btn-toggle" id="toggleBtn" onclick="toggleInfo()">ОТКРЫТЬ ИНФОРМАЦИЮ</button>
 
@@ -299,7 +312,7 @@
         </div>
         <div class="info-row">
           <span class="info-label">Мышка</span>
-          <span class="info-val">VXE R1 SE Pro (с 31.12)</span>
+          <span class="info-val" id="mouseInfo">VXE R1 SE Pro</span>
         </div>
       </div>
 
@@ -326,26 +339,64 @@
       <svg viewBox="0 0 24 24"><path d="M4 3h10.5L20 8.5v7L14.5 21H9v3l-4.5-3H4V3zm3.5 3.5v11h5.8l3.2-3.2V9.7l-3.2-3.2H7.5zm3.2 2h2.6v5.2h-2.6V8.5zm0 6.3h2.6v2.2h-2.6v-2.2z"/></svg>
     </button>
   </div>
-
 <script>
   document.getElementById("steamBtn").href = "https://steamcommunity.com" + "/id/fuckipega/";
   document.getElementById("discordBtn").href = "discord://" + "-/users/1050324054587998229";
 
+  function updateMouseCountdown() {
+    const el = document.getElementById("mouseInfo");
+    const target = new Date("2026-12-31T00:00:00");
+    const now = new Date();
+    const diff = target - now;
+
+    if (diff <= 0) {
+      el.innerHTML = "VXE R1 SE Pro";
+    } else {
+      const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+      el.innerHTML = `VXE R1 SE Pro <span class="mouse-timer">(через ${days} дн.)</span>`;
+    }
+  }
+  updateMouseCountdown();
+
   const video = document.getElementById("bgVideo");
   const soundIcon = document.getElementById("soundIcon");
+  const card = document.getElementById("card");
   const BASE_VOLUME = 0.45;
   const FADE_TIME = 1.2;
   let audioUnlocked = false;
 
+  let audioCtx = null;
+  let analyser = null;
+  let dataArray = null;
+
+  function initEqualizer() {
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return;
+    }
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      const source = audioCtx.createMediaElementSource(video);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+    } catch (e) {
+      analyser = null;
+    }
+  }
+
   const ICON_MUTE = '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>';
   const ICON_ON = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
 
-  // Запуск видео сразу и включение звука при первом клике
   video.play().then(() => { video.classList.add("visible"); }).catch(() => {});
 
   document.addEventListener("click", (e) => {
     if (!audioUnlocked && !e.target.closest("#soundBtn")) {
       audioUnlocked = true;
+      initEqualizer();
       video.muted = false;
       video.volume = BASE_VOLUME;
       soundIcon.innerHTML = ICON_ON;
@@ -354,6 +405,7 @@
 
   function toggleSound() {
     audioUnlocked = true;
+    initEqualizer();
     video.muted = !video.muted;
     soundIcon.innerHTML = video.muted ? ICON_MUTE : ICON_ON;
   }
@@ -415,10 +467,9 @@
     toastTimer = setTimeout(() => toast.classList.remove("active"), 2800);
   }
 
-  // Плавное инерционное скольжение и наклон карточки за мышкой
-  const card = document.getElementById("card");
   let targetX = 0, targetY = 0, targetRX = 0, targetRY = 0;
   let curX = 0, curY = 0, curRX = 0, curRY = 0;
+  let smoothBeat = 0;
 
   document.addEventListener("mousemove", (e) => {
     const nx = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
@@ -433,7 +484,7 @@
     targetX = 0; targetY = 0; targetRX = 0; targetRY = 0;
   });
 
-  function animateCard() {
+  function renderLoop() {
     if (window.innerWidth > 600) {
       curX += (targetX - curX) * 0.08;
       curY += (targetY - curY) * 0.08;
@@ -441,9 +492,19 @@
       curRY += (targetRY - curRY) * 0.08;
       card.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) rotateX(${curRX.toFixed(2)}deg) rotateY(${curRY.toFixed(2)}deg)`;
     }
-    requestAnimationFrame(animateCard);
+
+    let rawBeat = 0;
+    if (analyser && !video.muted && !video.paused) {
+      analyser.getByteFrequencyData(dataArray);
+      const bass = (dataArray[0] + dataArray[1] + dataArray[2] + dataArray[3]) / 4;
+      rawBeat = Math.max(0, (bass - 110) / 145);
+    }
+    smoothBeat += (rawBeat - smoothBeat) * 0.25;
+    card.style.setProperty("--beat", smoothBeat.toFixed(3));
+
+    requestAnimationFrame(renderLoop);
   }
-  animateCard();
+  renderLoop();
 </script>
 </body>
 </html>
