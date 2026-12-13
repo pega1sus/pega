@@ -19,7 +19,6 @@
     perspective: 1000px;
   }
 
-  /* Экран входа click to enter... */
   .enter-screen {
     position: fixed;
     inset: 0;
@@ -28,7 +27,6 @@
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     cursor: pointer;
@@ -54,7 +52,6 @@
     text-shadow: 0 0 24px rgba(255, 85, 0, 0.75);
   }
 
-  /* Фоновое видео с плавным переходом прозрачности */
   .bg-video {
     position: fixed;
     inset: 0;
@@ -71,7 +68,6 @@
     opacity: 1;
   }
 
-  /* Запасной бегущий текст */
   .bg-wall {
     position: fixed;
     inset: -50%;
@@ -101,7 +97,6 @@
     100% { transform: translateX(-50%); }
   }
 
-  /* Кнопка звука слева сверху */
   .sound-btn {
     position: fixed;
     top: 16px;
@@ -132,7 +127,6 @@
     fill: currentColor;
   }
 
-  /* Главная стеклянная карточка */
   .container {
     position: relative;
     z-index: 10;
@@ -302,7 +296,6 @@
     border-color: #ff5500;
   }
 
-  /* Нижний правый угол */
   .corner-dock {
     position: fixed;
     right: 14px;
@@ -339,7 +332,6 @@
     fill: currentColor;
   }
 
-  /* Плавная пранк-плашка */
   .prank-toast {
     position: fixed;
     right: 14px;
@@ -409,19 +401,20 @@
       transform: none !important;
     }
     h1 { font-size: 30px; }
-.enter-text { font-size: 18px; }
-.info-row { flex-direction: column; align-items: flex-start; gap: 4px; }
-.info-val { text-align: left; }
-.prank-toast { right: 14px; left: 14px; bottom: 62px; max-width: none; }
-}
- ```html
+    .enter-text { font-size: 18px; }
+    .info-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .info-val { text-align: left; }
+    .prank-toast { right: 14px; left: 14px; bottom: 62px; max-width: none; }
+  }
+</style>
+</head>
+```html
 <body>
 
   <div class="enter-screen" id="enterScreen" onclick="enterSite()">
     <div class="enter-text" id="enterText">click to enter...</div>
   </div>
 
-  <!-- Обрати внимание: убран loop, плавный перезапуск через скрипт -->
   <video class="bg-video" id="bgVideo" playsinline preload="auto">
     <source src="bg.mp4" type="video/mp4">
   </video>
@@ -485,7 +478,8 @@
   const enterScreen = document.getElementById("enterScreen");
   const enterText = document.getElementById("enterText");
   const soundIcon = document.getElementById("soundIcon");
-  let isFadingOut = false;
+  const BASE_VOLUME = 0.45;
+  const FADE_TIME = 1.2;
 
   enterScreen.addEventListener("mousemove", (e) => {
     const x = (e.clientX - window.innerWidth / 2) * 0.16;
@@ -498,30 +492,31 @@
 
   function enterSite() {
     enterScreen.classList.add("hidden");
-    video.volume = 0.45;
+    video.volume = 0;
     video.play().then(() => {
       video.classList.add("visible");
     }).catch(() => {});
   }
 
-  // Плавное затухание в конце видео и проявление при перезапуске
   video.addEventListener("timeupdate", () => {
-    if (!video.duration) return;
-    const timeLeft = video.duration - video.currentTime;
-    if (timeLeft <= 1.2 && !isFadingOut) {
-      isFadingOut = true;
+    if (!video.duration || video.paused) return;
+    const remaining = video.duration - video.currentTime;
+
+    if (remaining <= FADE_TIME) {
       video.classList.remove("visible");
+      video.volume = Math.max(0, (remaining / FADE_TIME) * BASE_VOLUME);
+    } else if (video.currentTime <= FADE_TIME) {
+      video.classList.add("visible");
+      video.volume = Math.min(BASE_VOLUME, (video.currentTime / FADE_TIME) * BASE_VOLUME);
+    } else {
+      if (!video.classList.contains("visible")) video.classList.add("visible");
+      video.volume = BASE_VOLUME;
     }
   });
 
   video.addEventListener("ended", () => {
     video.currentTime = 0;
-    video.play().then(() => {
-      setTimeout(() => {
-        video.classList.add("visible");
-        isFadingOut = false;
-      }, 120);
-    }).catch(() => {});
+    video.play().catch(() => {});
   });
 
   function toggleSound() {
