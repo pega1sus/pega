@@ -4,12 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PEGA // SCP:SL</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: #000000;
-    color: #f5f5f7;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #f4f4f6;
+    font-family: 'Montserrat', sans-serif;
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -18,7 +21,6 @@
     perspective: 1000px;
   }
 
-  /* Фоновое видео */
   .bg-video {
     position: fixed;
     inset: 0;
@@ -27,37 +29,37 @@
     object-fit: cover;
     z-index: 0;
     opacity: 0;
-    filter: brightness(0.4) contrast(1.1);
+    filter: brightness(0.36) contrast(1.12);
     pointer-events: none;
     transition: opacity 1.1s ease-in-out;
   }
   .bg-video.visible { opacity: 1; }
 
-  /* Запасной фон */
+  /* Задний текст контрастного холодного стального цвета */
   .bg-wall {
     position: fixed;
     inset: -50%;
     transform: rotate(-16deg);
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 26px;
     pointer-events: none;
     z-index: 1;
-    opacity: 0.035;
+    opacity: 0.065;
     user-select: none;
   }
   .bg-row {
-    font-family: 'Arial Black', sans-serif;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 800;
     white-space: nowrap;
-    font-size: 46px;
-    letter-spacing: 4px;
-    color: #ff1e2d;
-    animation: marquee 32s linear infinite;
+    font-size: 40px;
+    letter-spacing: 5px;
+    color: #94a3b8;
+    animation: marquee 34s linear infinite;
   }
-  .bg-row:nth-child(even) { animation-direction: reverse; animation-duration: 40s; }
+  .bg-row:nth-child(even) { animation-direction: reverse; animation-duration: 42s; }
   @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-  /* Кнопка звука */
   .sound-btn {
     position: fixed;
     top: 16px;
@@ -66,10 +68,10 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: rgba(5, 5, 7, 0.85);
+    background: rgba(8, 4, 6, 0.85);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 30, 45, 0.4);
+    border: 1px solid rgba(185, 18, 46, 0.55);
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -77,39 +79,48 @@
     cursor: pointer;
     transition: 0.2s;
   }
-  .sound-btn:hover { border-color: #ff1e2d; color: #ff1e2d; transform: scale(1.06); box-shadow: 0 0 18px rgba(255, 30, 45, 0.35); }
+  .sound-btn:hover { border-color: #d91636; color: #ff2e51; transform: scale(1.06); box-shadow: 0 0 20px rgba(185, 18, 46, 0.45); }
   .sound-btn svg { width: 17px; height: 17px; fill: currentColor; }
 
-  /* Главная карточка + эквалайзер вокруг неё */
+  /* Главная карточка в бордовом стиле + усиленный эквалайзер */
   .container {
     --beat: 0;
     position: relative;
     z-index: 10;
     width: 92%;
-    max-width: 460px;
+    max-width: 470px;
     border-radius: 22px;
-    background: rgba(6, 6, 8, 0.84);
+    background: rgba(10, 5, 7, 0.86);
     backdrop-filter: blur(26px);
     -webkit-backdrop-filter: blur(26px);
-    border: 1px solid rgba(255, 30, 45, calc(0.32 + var(--beat) * 0.65));
+    border: 1.5px solid rgba(190, 18, 46, calc(0.45 + var(--beat) * 0.55));
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 28px 70px rgba(0, 0, 0, 0.96),
-      0 0 calc(20px + var(--beat) * 48px) rgba(255, 30, 45, calc(0.14 + var(--beat) * 0.48));
-    padding: 34px 30px;
+      0 28px 70px rgba(0, 0, 0, 0.98),
+      0 0 calc(24px + var(--beat) * 65px) rgba(175, 14, 40, calc(0.22 + var(--beat) * 0.65));
+    padding: 36px 32px;
     text-align: center;
     will-change: transform, box-shadow;
     animation: cardEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  /* Внешняя волна эквалайзера вокруг плашки */
+  /* Первая волна эквалайзера вокруг плашки */
   .container::before {
     content: "";
     position: absolute;
-    inset: calc(-4px - var(--beat) * 10px);
-    border-radius: calc(25px + var(--beat) * 8px);
-    border: 1.5px solid rgba(255, 30, 45, calc(var(--beat) * 0.65));
+    inset: calc(-5px - var(--beat) * 14px);
+    border-radius: calc(26px + var(--beat) * 10px);
+    border: 2px solid rgba(210, 20, 52, calc(0.15 + var(--beat) * 0.8));
+    box-shadow: 0 0 calc(var(--beat) * 25px) rgba(210, 20, 52, calc(var(--beat) * 0.5));
     pointer-events: none;
-    transition: inset 0.05s linear, border-color 0.05s linear;
+  }
+  /* Вторая внешняя волна эквалайзера */
+  .container::after {
+    content: "";
+    position: absolute;
+    inset: calc(-10px - var(--beat) * 26px);
+    border-radius: calc(30px + var(--beat) * 14px);
+    border: 1px solid rgba(165, 12, 38, calc(var(--beat) * 0.55));
+    pointer-events: none;
   }
   @keyframes cardEnter {
     from { opacity: 0; transform: translateY(18px) scale(0.97); }
@@ -117,16 +128,17 @@
   }
 
   h1 {
-    font-family: 'Arial Black', Impact, sans-serif;
-    font-size: 46px;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 40px;
     letter-spacing: 3px;
     color: #ffffff;
-    line-height: 1;
-    text-shadow: 0 0 28px rgba(255, 30, 45, 0.25);
-    margin-bottom: 10px;
+    line-height: 1.05;
+    text-shadow: 0 0 28px rgba(190, 18, 46, 0.45);
+    margin-bottom: 12px;
     cursor: default;
   }
-  h1:hover { animation: glitch 0.3s infinite; text-shadow: 2px 0 #ff1e2d, -2px 0 #00e5ff; }
+  h1:hover { animation: glitch 0.3s infinite; text-shadow: 2px 0 #d91636, -2px 0 #00e5ff; }
   @keyframes glitch {
     0%, 100% { transform: translate(0); }
     25% { transform: translate(-2px, 1px); }
@@ -140,16 +152,16 @@
     gap: 8px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1.6px;
-    color: rgba(255, 255, 255, 0.78);
+    letter-spacing: 1.8px;
+    color: rgba(255, 255, 255, 0.8);
     margin-bottom: 24px;
   }
   .dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #ff1e2d;
-    box-shadow: 0 0 10px #ff1e2d;
+    background: #c91432;
+    box-shadow: 0 0 12px #c91432;
     animation: blink 1.4s infinite alternate;
   }
   @keyframes blink { from { opacity: 0.3; } to { opacity: 1; } }
@@ -157,17 +169,18 @@
   .btn-toggle {
     width: 100%;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(155, 12, 36, 0.14);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 13px;
+    border: 1px solid rgba(185, 18, 46, 0.4);
+    padding: 14px;
+    font-family: 'Montserrat', sans-serif;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.8px;
     cursor: pointer;
     transition: 0.2s;
   }
-  .btn-toggle:hover { background: rgba(255, 30, 45, 0.16); border-color: #ff1e2d; color: #ff4754; }
+  .btn-toggle:hover { background: rgba(185, 18, 46, 0.28); border-color: #d91636; color: #ffccd5; }
 
   .dossier-content { display: none; margin-top: 18px; text-align: left; }
   .dossier-content.open { display: block; }
@@ -180,7 +193,7 @@
     padding: 13px 16px;
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(185, 18, 46, 0.22);
     opacity: 0;
     transform: translateY(8px);
     transition: 0.2s;
@@ -191,20 +204,20 @@
   .dossier-content.open .info-row:nth-child(3) { animation-delay: 0.16s; }
   @keyframes slideItem { to { opacity: 1; transform: translateY(0); } }
 
-  .info-row:hover { background: rgba(255, 30, 45, 0.08); border-color: rgba(255, 30, 45, 0.45); }
-  .info-label { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+  .info-row:hover { background: rgba(165, 12, 38, 0.14); border-color: rgba(210, 20, 52, 0.6); }
+  .info-label { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
   .info-val { font-size: 13px; font-weight: 700; color: #ffffff; }
-  .mouse-timer { color: #ff2e3b; font-weight: 800; }
+  .mouse-timer { color: #ff3b5c; font-weight: 800; }
 
   .steam-link {
     display: block;
     width: 100%;
     text-align: center;
     border-radius: 12px;
-    background: #ff1e2d;
-    color: #000000;
+    background: #9e0b22;
+    color: #ffffff;
     text-decoration: none;
-    padding: 13px;
+    padding: 14px;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 1.8px;
@@ -212,19 +225,18 @@
     transition: 0.2s;
   }
   .dossier-content.open .steam-link { animation: slideItem 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards; }
-  .steam-link:hover { background: #ff3b48; box-shadow: 0 8px 25px rgba(255, 30, 45, 0.45); transform: translateY(-1px); }
+  .steam-link:hover { background: #be102c; box-shadow: 0 8px 25px rgba(175, 14, 40, 0.55); transform: translateY(-1px); }
 
-  /* Угловой док */
   .corner-dock { position: fixed; right: 14px; bottom: 14px; z-index: 30; display: flex; gap: 8px; }
   .dock-item {
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: rgba(5, 5, 7, 0.85);
+    background: rgba(8, 4, 6, 0.88);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(185, 18, 46, 0.35);
+    color: rgba(255, 255, 255, 0.85);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -232,21 +244,20 @@
     text-decoration: none;
     transition: 0.2s;
   }
-  .dock-item:hover { transform: translateY(-3px); border-color: #ff1e2d; color: #ff1e2d; background: rgba(255, 30, 45, 0.14); }
+  .dock-item:hover { transform: translateY(-3px); border-color: #d91636; color: #ff3b5c; background: rgba(165, 12, 38, 0.22); }
   .dock-item svg { width: 18px; height: 18px; fill: currentColor; }
 
-  /* Пранк-плашка */
   .prank-toast {
     position: fixed;
     right: 14px;
     bottom: 64px;
     z-index: 35;
     border-radius: 12px;
-    background: rgba(8, 8, 10, 0.94);
+    background: rgba(10, 5, 7, 0.95);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-left: 3px solid #ff1e2d;
+    border: 1px solid rgba(185, 18, 46, 0.35);
+    border-left: 3px solid #b9122e;
     padding: 12px 16px;
     min-width: 220px;
     max-width: 320px;
@@ -258,7 +269,7 @@
     transition: opacity 0.3s ease, transform 0.3s ease;
   }
   .prank-toast.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
-  .prank-tag { font-size: 10px; font-weight: 700; color: #ff2e3b; letter-spacing: 1.2px; margin-bottom: 3px; }
+  .prank-tag { font-size: 10px; font-weight: 700; color: #ff3b5c; letter-spacing: 1.2px; margin-bottom: 3px; }
   .prank-text { font-size: 14px; font-weight: 600; color: #ffffff; }
   .prank-progress {
     position: absolute;
@@ -266,7 +277,7 @@
     left: 0;
     height: 2px;
     width: 100%;
-    background: #ff1e2d;
+    background: #b9122e;
     transform-origin: left;
     transform: scaleX(0);
   }
@@ -276,7 +287,7 @@
   @media (max-width: 600px) {
     body { align-items: flex-start; padding: 72px 0 85px; overflow-y: auto; }
     .container { width: 92%; padding: 28px 20px; transform: none !important; }
-    h1 { font-size: 38px; }
+    h1 { font-size: 32px; }
     .info-row { flex-direction: column; align-items: flex-start; gap: 4px; }
     .prank-toast { right: 14px; left: 14px; max-width: none; }
   }
@@ -493,13 +504,13 @@
       card.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) rotateX(${curRX.toFixed(2)}deg) rotateY(${curRY.toFixed(2)}deg)`;
     }
 
-    let rawBeat = 0;
+        let rawBeat = 0;
     if (analyser && !video.muted && !video.paused) {
       analyser.getByteFrequencyData(dataArray);
-      const bass = (dataArray[0] + dataArray[1] + dataArray[2] + dataArray[3]) / 4;
-      rawBeat = Math.max(0, (bass - 110) / 145);
+      const bass = (dataArray[0] + dataArray[1] + dataArray[2] + dataArray[3] + dataArray[4]) / 5;
+      rawBeat = Math.min(1, Math.max(0, (bass - 75) / 115));
     }
-    smoothBeat += (rawBeat - smoothBeat) * 0.25;
+    smoothBeat += (rawBeat - smoothBeat) * 0.32;
     card.style.setProperty("--beat", smoothBeat.toFixed(3));
 
     requestAnimationFrame(renderLoop);
