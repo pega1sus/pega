@@ -18,36 +18,6 @@
     perspective: 1000px;
   }
 
-  /* Экран входа */
-  .enter-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(0, 0, 0, 0.95);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: opacity 0.65s ease, visibility 0.65s ease;
-  }
-  .enter-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-  .enter-text {
-    font-size: 19px;
-    font-weight: 600;
-    letter-spacing: 4px;
-    color: rgba(255, 255, 255, 0.85);
-    text-transform: lowercase;
-    user-select: none;
-    text-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
-    transition: transform 0.12s ease-out, color 0.2s, text-shadow 0.2s;
-  }
-  .enter-screen:hover .enter-text {
-    color: #fff;
-    text-shadow: 0 0 26px rgba(255, 85, 0, 0.85);
-  }
-
   /* Фоновое видео */
   .bg-video {
     position: fixed;
@@ -92,14 +62,14 @@
     top: 16px;
     left: 16px;
     z-index: 30;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.05);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(15, 15, 18, 0.72);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 85, 0, 0.35);
+    color: rgba(255, 255, 255, 0.9);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -107,23 +77,31 @@
     transition: 0.2s;
   }
   .sound-btn:hover { border-color: #ff5500; color: #ff5500; transform: scale(1.06); }
-  .sound-btn svg { width: 16px; height: 16px; fill: currentColor; }
+  .sound-btn svg { width: 17px; height: 17px; fill: currentColor; }
 
-  /* Главная карточка */
+  /* Главная карточка (усиленная видимость) */
   .container {
     position: relative;
     z-index: 10;
     width: 92%;
-    max-width: 450px;
+    max-width: 460px;
     border-radius: 22px;
-    background: rgba(12, 12, 15, 0.55);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 30px 70px rgba(0, 0, 0, 0.8);
+    background: rgba(12, 12, 16, 0.78);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    border: 1px solid rgba(255, 85, 0, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 28px 70px rgba(0, 0, 0, 0.92),
+      0 0 40px rgba(255, 85, 0, 0.08);
     padding: 34px 30px;
     text-align: center;
-    transition: transform 0.15s ease-out;
+    will-change: transform;
+    animation: cardEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes cardEnter {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   h1 {
@@ -151,7 +129,7 @@
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 1.5px;
-    color: rgba(255, 255, 255, 0.65);
+    color: rgba(255, 255, 255, 0.72);
     margin-bottom: 24px;
   }
   .dot {
@@ -167,9 +145,9 @@
   .btn-toggle {
     width: 100%;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.07);
     color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 13px;
     font-size: 12px;
     font-weight: 700;
@@ -177,7 +155,7 @@
     cursor: pointer;
     transition: 0.2s;
   }
-  .btn-toggle:hover { background: rgba(255, 85, 0, 0.15); border-color: rgba(255, 85, 0, 0.5); color: #ff7733; }
+  .btn-toggle:hover { background: rgba(255, 85, 0, 0.18); border-color: rgba(255, 85, 0, 0.6); color: #ff7733; }
 
   .dossier-content { display: none; margin-top: 18px; text-align: left; }
   .dossier-content.open { display: block; }
@@ -189,8 +167,8 @@
     align-items: center;
     padding: 13px 16px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     opacity: 0;
     transform: translateY(8px);
     transition: 0.2s;
@@ -201,8 +179,8 @@
   .dossier-content.open .info-row:nth-child(3) { animation-delay: 0.16s; }
   @keyframes slideItem { to { opacity: 1; transform: translateY(0); } }
 
-  .info-row:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 85, 0, 0.35); }
-  .info-label { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+  .info-row:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 85, 0, 0.45); }
+  .info-label { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
   .info-val { font-size: 13px; font-weight: 700; color: #fff; }
 
   .steam-link {
@@ -221,19 +199,19 @@
     transition: 0.2s;
   }
   .dossier-content.open .steam-link { animation: slideItem 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards; }
-  .steam-link:hover { background: #ff6e26; box-shadow: 0 8px 25px rgba(255, 85, 0, 0.35); transform: translateY(-1px); }
+  .steam-link:hover { background: #ff6e26; box-shadow: 0 8px 25px rgba(255, 85, 0, 0.4); transform: translateY(-1px); }
 
   /* Угловой док */
   .corner-dock { position: fixed; right: 14px; bottom: 14px; z-index: 30; display: flex; gap: 8px; }
   .dock-item {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(15, 15, 18, 0.72);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.8);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -241,25 +219,25 @@
     text-decoration: none;
     transition: 0.2s;
   }
-  .dock-item:hover { transform: translateY(-3px); border-color: rgba(255, 85, 0, 0.6); color: #ff5500; background: rgba(255, 85, 0, 0.12); }
+  .dock-item:hover { transform: translateY(-3px); border-color: rgba(255, 85, 0, 0.7); color: #ff5500; background: rgba(255, 85, 0, 0.15); }
   .dock-item svg { width: 18px; height: 18px; fill: currentColor; }
 
   /* Пранк-плашка */
   .prank-toast {
     position: fixed;
     right: 14px;
-    bottom: 62px;
+    bottom: 64px;
     z-index: 35;
     border-radius: 12px;
-    background: rgba(15, 15, 18, 0.9);
+    background: rgba(15, 15, 18, 0.92);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-left: 3px solid #ff5500;
     padding: 12px 16px;
     min-width: 220px;
     max-width: 320px;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.9);
     opacity: 0;
     transform: translateY(10px);
     pointer-events: none;
@@ -293,18 +271,14 @@
 </head>
 <body>
 
-  <div class="enter-screen" id="enterScreen" onclick="enterSite()">
-    <div class="enter-text" id="enterText">click to enter...</div>
-  </div>
-
-  <video class="bg-video" id="bgVideo" playsinline preload="auto">
+  <video class="bg-video" id="bgVideo" autoplay muted playsinline preload="auto">
     <source src="bg.mp4" type="video/mp4">
   </video>
 
   <div class="bg-wall" id="bgWall"></div>
 
   <button class="sound-btn" id="soundBtn" type="button" onclick="toggleSound()" title="Звук видео">
-    <svg id="soundIcon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+    <svg id="soundIcon" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
   </button>
 
   <main class="container" id="card">
@@ -321,7 +295,7 @@
         </div>
         <div class="info-row">
           <span class="info-label">Стиль игры</span>
-          <span class="info-val">Трайхард / Аим-тренировки</span>
+          <span class="info-val">ебланить)</span>
         </div>
         <div class="info-row">
           <span class="info-label">Мышка</span>
@@ -329,7 +303,7 @@
         </div>
       </div>
 
-      <a class="steam-link" href="https://steamcommunity.com" target="_blank" rel="noopener noreferrer">
+      <a class="steam-link" id="steamBtn" href="#" target="_blank" rel="noopener noreferrer">
         ПРОФИЛЬ STEAM ↗
       </a>
     </div>
@@ -342,7 +316,7 @@
   </div>
 
   <div class="corner-dock">
-    <a class="dock-item" href="https://discord.com" target="_blank" rel="noopener noreferrer" title="Discord">
+    <a class="dock-item" id="discordBtn" href="#" title="Discord">
       <svg viewBox="0 0 24 24"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13c.13-.1.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.06 0a.07.07 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.88.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.23 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.98 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
     </a>
     <button class="dock-item" type="button" onclick="showPrank('TELEGRAM // 404', 'хаха, наебал')" title="Telegram">
@@ -354,24 +328,34 @@
   </div>
 
 <script>
+  document.getElementById("steamBtn").href = "https://steamcommunity.com" + "/id/fuckipega/";
+  document.getElementById("discordBtn").href = "discord://" + "-/users/1050324054587998229";
+
   const video = document.getElementById("bgVideo");
-  const enterScreen = document.getElementById("enterScreen");
-  const enterText = document.getElementById("enterText");
   const soundIcon = document.getElementById("soundIcon");
   const BASE_VOLUME = 0.45;
   const FADE_TIME = 1.2;
+  let audioUnlocked = false;
 
-  enterScreen.addEventListener("mousemove", (e) => {
-    const x = (e.clientX - window.innerWidth / 2) * 0.16;
-    const y = (e.clientY - window.innerHeight / 2) * 0.16;
-    enterText.style.transform = `translate(${x}px, ${y}px)`;
-  });
-  enterScreen.addEventListener("mouseleave", () => { enterText.style.transform = "translate(0, 0)"; });
+  const ICON_MUTE = '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>';
+  const ICON_ON = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
 
-  function enterSite() {
-    enterScreen.classList.add("hidden");
-    video.volume = 0;
-    video.play().then(() => { video.classList.add("visible"); }).catch(() => {});
+  // Запуск видео сразу и включение звука при первом клике
+  video.play().then(() => { video.classList.add("visible"); }).catch(() => {});
+
+  document.addEventListener("click", (e) => {
+    if (!audioUnlocked && !e.target.closest("#soundBtn")) {
+      audioUnlocked = true;
+      video.muted = false;
+      video.volume = BASE_VOLUME;
+      soundIcon.innerHTML = ICON_ON;
+    }
+  }, { once: true });
+
+  function toggleSound() {
+    audioUnlocked = true;
+    video.muted = !video.muted;
+    soundIcon.innerHTML = video.muted ? ICON_MUTE : ICON_ON;
   }
 
   video.addEventListener("timeupdate", () => {
@@ -379,24 +363,17 @@
     const remaining = video.duration - video.currentTime;
     if (remaining <= FADE_TIME) {
       video.classList.remove("visible");
-      video.volume = Math.max(0, (remaining / FADE_TIME) * BASE_VOLUME);
+      if (!video.muted) video.volume = Math.max(0, (remaining / FADE_TIME) * BASE_VOLUME);
     } else if (video.currentTime <= FADE_TIME) {
       video.classList.add("visible");
-      video.volume = Math.min(BASE_VOLUME, (video.currentTime / FADE_TIME) * BASE_VOLUME);
+      if (!video.muted) video.volume = Math.min(BASE_VOLUME, (video.currentTime / FADE_TIME) * BASE_VOLUME);
     } else {
       if (!video.classList.contains("visible")) video.classList.add("visible");
-      video.volume = BASE_VOLUME;
+      if (!video.muted) video.volume = BASE_VOLUME;
     }
   });
 
   video.addEventListener("ended", () => { video.currentTime = 0; video.play().catch(() => {}); });
-
-  function toggleSound() {
-    video.muted = !video.muted;
-    soundIcon.innerHTML = video.muted
-      ? '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>'
-      : '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
-  }
 
   const bgWall = document.getElementById("bgWall");
   for (let i = 0; i < 18; i++) {
@@ -438,13 +415,35 @@
     toastTimer = setTimeout(() => toast.classList.remove("active"), 2800);
   }
 
+  // Плавное инерционное скольжение и наклон карточки за мышкой
   const card = document.getElementById("card");
+  let targetX = 0, targetY = 0, targetRX = 0, targetRY = 0;
+  let curX = 0, curY = 0, curRX = 0, curRY = 0;
+
   document.addEventListener("mousemove", (e) => {
-    const x = (window.innerWidth / 2 - e.pageX) / 45;
-    const y = (window.innerHeight / 2 - e.pageY) / 45;
-    card.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
+    const nx = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
+    const ny = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
+    targetX = nx * 16;
+    targetY = ny * 12;
+    targetRY = nx * 6;
+    targetRX = -ny * 6;
   });
-  document.addEventListener("mouseleave", () => { card.style.transform = "rotateY(0deg) rotateX(0deg)"; });
+
+  document.addEventListener("mouseleave", () => {
+    targetX = 0; targetY = 0; targetRX = 0; targetRY = 0;
+  });
+
+  function animateCard() {
+    if (window.innerWidth > 600) {
+      curX += (targetX - curX) * 0.08;
+      curY += (targetY - curY) * 0.08;
+      curRX += (targetRX - curRX) * 0.08;
+      curRY += (targetRY - curRY) * 0.08;
+      card.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) rotateX(${curRX.toFixed(2)}deg) rotateY(${curRY.toFixed(2)}deg)`;
+    }
+    requestAnimationFrame(animateCard);
+  }
+  animateCard();
 </script>
 </body>
 </html>
